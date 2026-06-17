@@ -9,8 +9,21 @@ from app.core.config import get_settings
 class Base(DeclarativeBase):
     pass
 
+db_url = get_settings().database_url
 
-engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+if db_url.startswith("postgresql://"):
+    db_url = db_url.replace(
+        "postgresql://",
+        "postgresql+psycopg://",
+        1
+    )
+
+engine = create_engine(
+    db_url,
+    pool_pre_ping=True
+)
+
+# engine = create_engine(get_settings().database_url, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
